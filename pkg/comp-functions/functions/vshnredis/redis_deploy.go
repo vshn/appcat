@@ -315,10 +315,6 @@ func newValues(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.VS
 
 	common.MergeSidecarsIntoValues(values, sidecars)
 
-	if registry := svc.Config.Data["imageRegistry"]; registry != "" {
-		_ = common.SetNestedObjectValue(values, []string{"global", "imageRegistry"}, registry)
-	}
-
 	if imageRepositoryPrefix := svc.Config.Data["imageRepositoryPrefix"]; imageRepositoryPrefix != "" {
 		if err := common.SetNestedObjectValue(values, []string{"image"}, map[string]any{
 			"repository": fmt.Sprintf("%s/redis", imageRepositoryPrefix),
@@ -344,6 +340,15 @@ func newValues(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.VS
 			"tag":        exporterTag,
 		}); err != nil {
 			return nil, err
+		}
+	}
+
+	// The chart gives global.imageRegistry priority over each image registry.
+	// Set the registry per image so the kubectl image keeps its own registry.
+	if registry := svc.Config.Data["imageRegistry"]; registry != "" {
+		for _, path := range [][]string{{"image"}, {"sentinel", "image"}, {"metrics", "image"}} {
+			image := ensureImageMap(values, path)
+			image["registry"] = registry
 		}
 	}
 

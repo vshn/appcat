@@ -20,7 +20,6 @@ import (
 
 // DeployForgejo deploys a Forgejo instance via the Helm Chart.
 func DeployForgejo(ctx context.Context, comp *vshnv1.VSHNForgejo, svc *runtime.ServiceRuntime) *xfnproto.Result {
-
 	err := svc.GetObservedComposite(comp)
 	if err != nil {
 		return runtime.NewFatalResult(fmt.Errorf("cannot get composite: %w", err))
@@ -66,7 +65,6 @@ func DeployForgejo(ctx context.Context, comp *vshnv1.VSHNForgejo, svc *runtime.S
 }
 
 func addForgejo(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.VSHNForgejo, secretName string) error {
-
 	if len(comp.Spec.Parameters.Service.FQDN) == 0 {
 		return fmt.Errorf("must supply at least one FQDN")
 	}
@@ -106,7 +104,7 @@ func addForgejo(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.V
 				},
 				"cache": map[string]any{
 					"ADAPTER": "twoqueue",
-					"HOST":    "'{\"size\":100, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}'",
+					"HOST":    "{\"size\":2000, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}",
 				},
 				"cron": map[string]any{
 					"ENABLED": true,

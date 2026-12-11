@@ -106,7 +106,8 @@ func addForgejo(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.V
 				},
 				"cache": map[string]any{
 					"ADAPTER": "twoqueue",
-					"HOST":    "'{\"size\":100, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}'",
+					// Plain size, no JSON: go-ini >= 1.68 keeps literal quotes, which breaks cache.Init.
+					"HOST": "2000",
 				},
 				"cron": map[string]any{
 					"ENABLED": true,

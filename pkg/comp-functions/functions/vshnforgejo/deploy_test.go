@@ -319,10 +319,9 @@ func TestForgejoConfigMerge(t *testing.T) {
 		assert.Equal(t, map[string]any{"remote.origin.url": "https://example.com/repo.git"}, config["git.config"])
 	})
 
-	t.Run("DefaultsWithQuotedValues_Kept", func(t *testing.T) {
+	t.Run("CacheHost_PlainSize", func(t *testing.T) {
 		config, _ := configFromRelease(t, vshnv1.VSHNForgejoConfig{})
-		assert.Equal(t, "'{\"size\":100, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}'",
-			config["cache"].(map[string]any)["HOST"])
+		assert.Equal(t, "2000", config["cache"].(map[string]any)["HOST"])
 	})
 
 	t.Run("SectionLessAndLateValues_Scrubbed", func(t *testing.T) {

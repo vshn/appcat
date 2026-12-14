@@ -104,7 +104,7 @@ func addForgejo(ctx context.Context, svc *runtime.ServiceRuntime, comp *vshnv1.V
 				},
 				"cache": map[string]any{
 					"ADAPTER": "twoqueue",
-					"HOST":    "{\"size\":100, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}",
+					"HOST":    "{\"size\":2000, \"recent_ratio\":0.25, \"ghost_ratio\":0.5}",
 				},
 				"cron": map[string]any{
 					"ENABLED": true,

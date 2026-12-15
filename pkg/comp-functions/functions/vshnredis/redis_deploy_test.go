@@ -142,6 +142,63 @@ func TestNewValuesKubectlImage(t *testing.T) {
 	}
 }
 
+func TestNewValuesImageRegistries(t *testing.T) {
+	svc, comp := getRedisTestComp(t)
+	svc.Config.Data["imageRegistry"] = "ghcr.io"
+	svc.Config.Data["imageRepositoryPrefix"] = "vshn"
+	svc.Config.Data["kubectl_image"] = "quay.io/appuio/oc:v4.22"
+
+	values, err := newValues(context.TODO(), svc, comp, "mysecret")
+	require.NoError(t, err)
+
+	global, ok := nestedMap(values, "global")
+	require.True(t, ok, "values must contain global")
+	assert.NotContains(t, global, "imageRegistry")
+
+	image, ok := nestedMap(values, "image")
+	require.True(t, ok, "values must contain image")
+	assert.Equal(t, "ghcr.io", image["registry"])
+	assert.Equal(t, "vshn/redis", image["repository"])
+
+	sentinelImage, ok := nestedMap(values, "sentinel", "image")
+	require.True(t, ok, "values must contain sentinel image")
+	assert.Equal(t, "ghcr.io", sentinelImage["registry"])
+	assert.Equal(t, "vshn/redis-sentinel", sentinelImage["repository"])
+
+	metricsImage, ok := nestedMap(values, "metrics", "image")
+	require.True(t, ok, "values must contain metrics image")
+	assert.Equal(t, "ghcr.io", metricsImage["registry"])
+	assert.Equal(t, "vshn/redis-exporter", metricsImage["repository"])
+
+	kubectlImage, ok := nestedMap(values, "kubectl", "image")
+	require.True(t, ok, "values must contain kubectl image")
+	assert.Equal(t, "quay.io", kubectlImage["registry"])
+	assert.Equal(t, "appuio/oc", kubectlImage["repository"])
+}
+
+func TestNewValuesImageRegistryWithoutPrefix(t *testing.T) {
+	svc, comp := getRedisTestComp(t)
+	svc.Config.Data["imageRegistry"] = "ghcr.io"
+
+	values, err := newValues(context.TODO(), svc, comp, "mysecret")
+	require.NoError(t, err)
+
+	image, ok := nestedMap(values, "image")
+	require.True(t, ok, "values must contain image")
+	assert.Equal(t, "ghcr.io", image["registry"])
+	assert.Equal(t, "7.2", image["tag"])
+
+	sentinelImage, ok := nestedMap(values, "sentinel", "image")
+	require.True(t, ok, "values must contain sentinel image")
+	assert.Equal(t, "ghcr.io", sentinelImage["registry"])
+	assert.NotContains(t, sentinelImage, "repository")
+
+	metricsImage, ok := nestedMap(values, "metrics", "image")
+	require.True(t, ok, "values must contain metrics image")
+	assert.Equal(t, "ghcr.io", metricsImage["registry"])
+	assert.NotContains(t, metricsImage, "repository")
+}
+
 func TestParseImageRef(t *testing.T) {
 	tests := []struct {
 		name           string

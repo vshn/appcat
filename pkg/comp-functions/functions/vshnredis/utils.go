@@ -30,3 +30,17 @@ func parseImageRef(ref string) (registry, repository, tag string) {
 
 	return registry, repository, tag
 }
+
+// ensureImageMap returns the image map at path and creates missing maps.
+func ensureImageMap(values map[string]any, path []string) map[string]any {
+	current := values
+	for _, key := range path {
+		next, ok := current[key].(map[string]any)
+		if !ok {
+			next = map[string]any{}
+			current[key] = next
+		}
+		current = next
+	}
+	return current
+}

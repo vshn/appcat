@@ -327,6 +327,11 @@ func createCnpgHelmValues(ctx context.Context, svc *runtime.ServiceRuntime, comp
 		}
 	}
 
+	// Replication mode
+	if err := addReplicationConfig(svc, comp, values); err != nil {
+		return map[string]any{}, fmt.Errorf("cannot set replication mode: %w", err)
+	}
+
 	// Extensions
 	extensions := buildCNPGExtensionValues(comp.Spec.Parameters.Service.Extensions)
 	if len(extensions) > 0 {

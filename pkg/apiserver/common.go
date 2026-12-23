@@ -3,6 +3,7 @@ package apiserver
 import (
 	"context"
 	"errors"
+	"fmt"
 	crossplane_v1 "github.com/crossplane/crossplane-runtime/apis/common/v1"
 	"sync"
 
@@ -120,13 +121,19 @@ func New(client client.WithWatch) *KubeClient {
 // It will check where the instance is running on and will return either the client
 // for the remote cluster (non-converged) or nil for the local cluster
 func (k *KubeClient) GetKubeClient(ctx context.Context, instance client.Object) (client.WithWatch, error) {
-	if instance.GetLabels()[appcatruntime.ProviderConfigLabel] == "" {
+	providerConfigLabelValue := instance.GetLabels()[appcatruntime.ProviderConfigLabel]
+	if providerConfigLabelValue == "" || providerConfigLabelValue == "local" {
 		return k.WithWatch, nil
 	}
 
-	providerConfig, err := k.fetchProvider(ctx, instance.GetLabels()[appcatruntime.ProviderConfigLabel])
+	providerConfig, err := k.fetchProvider(ctx, providerConfigLabelValue)
 	if err != nil {
 		return nil, err
+	}
+
+	// In case credentials source is InjectedIdentity then use the same in-cluster connection.
+	if providerConfig.Spec.Credentials.Source == crossplane_v1.CredentialsSourceInjectedIdentity {
+		return k.WithWatch, nil
 	}
 
 	kubeconfig, err := k.getKubeConfig(ctx, providerConfig)
@@ -196,6 +203,9 @@ func (k *KubeClient) fetchProvider(ctx context.Context, providerConfigName strin
 // GetKubeConfig will return a `Kubeconfig` for the provided instance and kubeclient
 func (k *KubeClient) getKubeConfig(ctx context.Context, providerConfig *xkube.ProviderConfig) ([]byte, error) {
 	secretRef := providerConfig.Spec.Credentials.SecretRef
+	if secretRef == nil {
+		return []byte{}, fmt.Errorf("provider config %q does not reference a credentials secret", providerConfig.GetName())
+	}
 	secret := v1.Secret{}
 	err := k.Get(ctx, client.ObjectKey{Name: secretRef.Name, Namespace: secretRef.Namespace}, &secret)
 	if err != nil {

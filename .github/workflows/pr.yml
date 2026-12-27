@@ -40,7 +40,7 @@ jobs:
     steps:
       - name: Ignore from Changelog if merge to master
         uses: actions-ecosystem/action-add-labels@v1
-        if: github.base_ref == 'master'
+        if: github.event.action != 'opened' && github.base_ref == 'master'
         with:
           labels: ignoreChangelog
 
@@ -48,6 +48,7 @@ jobs:
         with:
           one_of: major,minor,patch,documentation,dependency
           repo_token: ${{ secrets.GITHUB_TOKEN }}
+
   publish-branch-images:
     # Skip if PR has automated-release label
     if: github.event.action != 'closed' && (github.event.pull_request.base.ref != 'develop' || github.event.pull_request.head.ref != 'master') && !contains(github.event.pull_request.labels.*.name, 'automated-release')
@@ -172,6 +173,7 @@ jobs:
         with:
           labels: ignoreChangelog
 
+<<<<<<< ours
   create-release:
     if: github.event.pull_request.merged && github.base_ref == 'master' && !contains(github.event.pull_request.labels.*.name, 'automated-release')
     runs-on: ubuntu-latest
@@ -272,3 +274,5 @@ jobs:
           branch: "${{ env.APP_NAME }}/${{ github.event.pull_request.number }}/${{ steps.extract_branch.outputs.branch }}"
           message: "Update tag"
           repository: ${{ env.COMPONENT_REPO }}
+=======
+>>>>>>> theirs

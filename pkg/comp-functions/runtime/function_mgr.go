@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"reflect"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"time"
@@ -145,7 +146,16 @@ func init() {
 }
 
 // RunFunction implements the crossplane composition function `FunctionRunnerServiceServer` interface.
-func (m Manager) RunFunction(ctx context.Context, req *fnv1.RunFunctionRequest) (*fnv1.RunFunctionResponse, error) {
+func (m Manager) RunFunction(ctx context.Context, req *fnv1.RunFunctionRequest) (resp *fnv1.RunFunctionResponse, err error) {
+	// This process serves all instances, a panic for one of them must not take down the others.
+	// Returning an error aborts the pipeline, so no resources are dropped from the desired state.
+	defer func() {
+		if r := recover(); r != nil {
+			m.log.Error(fmt.Errorf("%v", r), "recovered from panic in composition function", "stack", string(debug.Stack()))
+			resp, err = nil, fmt.Errorf("panic in composition function: %v", r)
+		}
+	}()
+
 	if m.proxyMode {
 		return m.proxyFunction(ctx, req)
 	}

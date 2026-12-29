@@ -9,8 +9,8 @@ import (
 //+kubebuilder:webhook:verbs=delete,path=/validate-mysql-sql-crossplane-io-v1alpha1-grant,mutating=false,failurePolicy=fail,groups="mysql.sql.crossplane.io",resources=grants,versions=v1alpha1,name=grants.mysql.vshn.appcat.vshn.io,sideEffects=None,admissionReviewVersions=v1
 //+kubebuilder:webhook:verbs=delete,path=/validate-mysql-sql-crossplane-io-v1alpha1-user,mutating=false,failurePolicy=fail,groups="mysql.sql.crossplane.io",resources=users,versions=v1alpha1,name=users.mysql.vshn.appcat.vshn.io,sideEffects=None,admissionReviewVersions=v1
 
-//+kubebuilder:rbac:groups=syn.tools,resources=compositemariadbdatabaseinstances,verbs=get;list;watch;patch;update
-//+kubebuilder:rbac:groups=syn.tools,resources=compositemariadbuserinstances,verbs=get;list;watch;patch;update
+//+kubebuilder:rbac:groups=syn.tools,resources=compositemariadbdatabaseinstances,verbs=get;list;watch
+//+kubebuilder:rbac:groups=syn.tools,resources=compositemariadbuserinstances,verbs=get;list;watch
 
 // SetupMysqlDatabaseDeletionProtectionHandlerWithManager registers the validation webhook with the manager.
 func SetupMysqlDatabaseDeletionProtectionHandlerWithManager(mgr ctrl.Manager) error {

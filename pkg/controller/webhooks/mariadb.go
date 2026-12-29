@@ -15,8 +15,8 @@ import (
 
 //+kubebuilder:webhook:verbs=create;update;delete,path=/validate-vshn-appcat-vshn-io-v1-vshnmariadb,mutating=false,failurePolicy=fail,groups=vshn.appcat.vshn.io,resources=vshnmariadbs,versions=v1,name=vshnmariadb.vshn.appcat.vshn.io,sideEffects=None,admissionReviewVersions=v1
 
-//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshnmariadbs,verbs=get;list;watch;patch;update
-//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshnmariadbs/status,verbs=get;list;watch;patch;update
+//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshnmariadbs,verbs=get;list;watch
+//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshnmariadbs/status,verbs=get;list;watch
 
 var (
 	mariadbGK = schema.GroupKind{Group: "vshn.appcat.vshn.io", Kind: "VSHNMariaDB"}

@@ -1,8 +1,8 @@
 #!/bin/sh
 
-set -xe
+set -e
 
-sourcexrdname=$(kubectl -n "${CLAIM_NAMESPACE}" get vshnkeycloak "${CLAIM_NAME}" -ojson | jq -r '.spec.resourceRef.name')
+sourcexrdname=$(resolve_source_composite vshnkeycloaks.vshn.appcat.vshn.io "${CLAIM_NAME}")
 targetxrdname=$(kubectl -n "${CLAIM_NAMESPACE}" get vshnkeycloak "${TARGET_CLAIM}" -ojson | jq -r '.spec.resourceRef.name')
 
 

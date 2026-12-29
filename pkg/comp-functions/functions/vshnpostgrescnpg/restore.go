@@ -9,6 +9,7 @@ import (
 	xfnproto "github.com/crossplane/function-sdk-go/proto/v1"
 	barmancloudv1 "github.com/vshn/appcat/v4/apis/barmancloud/v1"
 	vshnv1 "github.com/vshn/appcat/v4/apis/vshn/v1"
+	"github.com/vshn/appcat/v4/pkg/comp-functions/functions/common"
 	"github.com/vshn/appcat/v4/pkg/comp-functions/runtime"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -99,7 +100,7 @@ func createCnpgCopyJob(comp *vshnv1.VSHNPostgreSQL, svc *runtime.ServiceRuntime)
 							Name:    "copyjob",
 							Image:   svc.Config.Data["kubectl_image"],
 							Command: []string{"sh", "-c"},
-							Args:    []string{cnpgCopyJobScript},
+							Args:    []string{common.RestoreScript(cnpgCopyJobScript)},
 							Env: []corev1.EnvVar{
 								{
 									Name:  "CLAIM_NAMESPACE",
@@ -128,6 +129,8 @@ func createCnpgCopyJob(comp *vshnv1.VSHNPostgreSQL, svc *runtime.ServiceRuntime)
 			},
 		},
 	}
+
+	common.KeepObservedJobArgs(svc, copyJob, "cnpg-copy-job")
 
 	return svc.SetDesiredKubeObjectWithName(copyJob, comp.GetName()+"-cnpg-copyjob", "cnpg-copy-job", runtime.KubeOptionAllowDeletion)
 }

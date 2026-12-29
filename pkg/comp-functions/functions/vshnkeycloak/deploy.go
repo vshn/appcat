@@ -1384,7 +1384,7 @@ func copyKeycloakCredentials(comp *vshnv1.VSHNKeycloak, svc *runtime.ServiceRunt
 							Name:    "copyjob",
 							Image:   svc.Config.Data["kubectl_image"],
 							Command: []string{"sh", "-c"},
-							Args:    []string{keycloakCredentialsCopyJobScript},
+							Args:    []string{common.RestoreScript(keycloakCredentialsCopyJobScript)},
 							Env: []v1.EnvVar{
 								{
 									Name:  "CLAIM_NAMESPACE",
@@ -1409,6 +1409,8 @@ func copyKeycloakCredentials(comp *vshnv1.VSHNKeycloak, svc *runtime.ServiceRunt
 			},
 		},
 	}
+
+	common.KeepObservedJobArgs(svc, copyJob, "copy-job")
 
 	err := svc.SetDesiredKubeObjectWithName(copyJob, comp.GetName()+"-copyjob", "copy-job")
 	if err != nil {

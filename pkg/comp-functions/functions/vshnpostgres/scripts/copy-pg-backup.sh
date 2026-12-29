@@ -1,16 +1,9 @@
 #!/bin/sh
 
-set -xe
+set -e
 
-xrdtype="${CLAIM_TYPE}"
-
-if [ "${xrdtype}" != "" ]
-then
-    xrdservicename=$(kubectl -n "${CLAIM_NAMESPACE}" get "${xrdtype#?}" "${CLAIM_NAME}" -ojson | jq -r '.spec.resourceRef.name')
-    xrdname=$(kubectl -n "${CLAIM_NAMESPACE}" get "${xrdtype}" "${xrdservicename}" -ojson | jq -r '.spec.resourceRefs | map(select(.kind == "XVSHNPostgreSQL")) | .[].name')
-else
-    xrdname=$(kubectl -n "${CLAIM_NAMESPACE}" get vshnpostgresqls.vshn.appcat.vshn.io "${CLAIM_NAME}" -ojson | jq -r '.spec.resourceRef.name')
-fi
+reject_unsafe_arg "${BACKUP_NAME}"
+xrdname=$(resolve_source_postgresql "${CLAIM_TYPE}" "${CLAIM_NAME}")
 source_namespace=$(kubectl get xvshnpostgresqls.vshn.appcat.vshn.io "${xrdname}" -ojson | jq -r '.status.instanceNamespace')
 
 echo "copy secret"

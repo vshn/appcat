@@ -2,7 +2,9 @@
 
 set -euo pipefail
 
-source_namespace=$(kubectl -n "${CLAIM_NAMESPACE}" get vshnredis "${SOURCE_CLAIM_NAME}" -ojson | jq -r '.status.instanceNamespace')
+reject_unsafe_arg "${BACKUP_NAME}"
+source_composite=$(resolve_source_composite vshnredis.vshn.appcat.vshn.io "${SOURCE_CLAIM_NAME}")
+source_namespace=$(kubectl get xvshnredis.vshn.appcat.vshn.io "${source_composite}" -ojson | jq -r '.status.instanceNamespace')
 
 echo "copy secret"
 

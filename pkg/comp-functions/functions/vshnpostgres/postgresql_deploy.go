@@ -857,7 +857,7 @@ func createCopyJob(comp *vshnv1.VSHNPostgreSQL, svc *runtime.ServiceRuntime) err
 							Name:    "copyjob",
 							Image:   svc.Config.Data["kubectl_image"],
 							Command: []string{"sh", "-c"},
-							Args:    []string{postgresqlCopyJobScript},
+							Args:    []string{common.RestoreScript(postgresqlCopyJobScript)},
 							Env: []corev1.EnvVar{
 								{
 									Name:  "CLAIM_NAMESPACE",
@@ -886,6 +886,8 @@ func createCopyJob(comp *vshnv1.VSHNPostgreSQL, svc *runtime.ServiceRuntime) err
 			},
 		},
 	}
+
+	common.KeepObservedJobArgs(svc, copyJob, "copy-job")
 
 	// Allow copy job to be removed after restore is done
 	err := svc.SetDesiredKubeObjectWithName(copyJob, comp.GetName()+"-copyjob", "copy-job", runtime.KubeOptionAllowDeletion)

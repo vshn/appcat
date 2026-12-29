@@ -21,8 +21,8 @@ import (
 //+kubebuilder:webhook:verbs=create;update,path=/validate-codey-io-v1-codeyinstance,mutating=false,failurePolicy=fail,groups=codey.io,resources=codeyinstances,versions=v1,name=codeyinstance.codey.io,sideEffects=None,admissionReviewVersions=v1
 
 //+kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses,verbs=get;list
-//+kubebuilder:rbac:groups=codey.io,resources=codeyinstances,verbs=get;list;watch;patch;update
-//+kubebuilder:rbac:groups=codey.io,resources=codeyinstances/status,verbs=get;list;watch;patch;update
+//+kubebuilder:rbac:groups=codey.io,resources=codeyinstances,verbs=get;list;watch
+//+kubebuilder:rbac:groups=codey.io,resources=codeyinstances/status,verbs=get;list;watch
 
 const (
 	codeyUrlSuffix = ".app.codey.ch"

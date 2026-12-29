@@ -11,11 +11,8 @@ rules:
   - namespaces
   - secrets
   verbs:
-  - delete
   - get
   - list
-  - patch
-  - update
   - watch
 - apiGroups:
   - ""
@@ -59,8 +56,6 @@ rules:
   verbs:
   - get
   - list
-  - patch
-  - update
   - watch
 - apiGroups:
   - coordination.k8s.io
@@ -107,14 +102,31 @@ rules:
   verbs:
   - get
   - list
-  - patch
-  - update
   - watch
 - apiGroups:
   - vshn.appcat.vshn.io
   resources:
   - '*'
   - vshngarages
+  - xobjectbuckets
+  - xvshnforgejoes
+  - xvshnforgejoes/status
+  - xvshngarages
+  - xvshngarages/status
+  - xvshnkeycloaks
+  - xvshnkeycloaks/status
+  - xvshnmariadbs
+  - xvshnmariadbs/status
+  - xvshnminios
+  - xvshnminios/status
+  - xvshnnextclouds
+  - xvshnnextclouds/status
+  - xvshnopenbaos
+  - xvshnopenbaos/status
+  - xvshnpostgresqls
+  - xvshnpostgresqls/status
+  - xvshnredis
+  - xvshnredis/status
   verbs:
   - get
   - list
@@ -145,31 +157,3 @@ rules:
   - get
   - patch
   - update
-- apiGroups:
-  - vshn.appcat.vshn.io
-  resources:
-  - xobjectbuckets
-  - xvshnforgejoes
-  - xvshnforgejoes/status
-  - xvshngarages
-  - xvshngarages/status
-  - xvshnkeycloaks
-  - xvshnkeycloaks/status
-  - xvshnmariadbs
-  - xvshnmariadbs/status
-  - xvshnminios
-  - xvshnminios/status
-  - xvshnnextclouds
-  - xvshnnextclouds/status
-  - xvshnopenbaos
-  - xvshnopenbaos/status
-  - xvshnpostgresqls
-  - xvshnpostgresqls/status
-  - xvshnredis
-  - xvshnredis/status
-  verbs:
-  - get
-  - list
-  - patch
-  - update
-  - watch

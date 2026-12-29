@@ -9,8 +9,8 @@ import (
 
 //+kubebuilder:webhook:verbs=create;update;delete,path=/validate-vshn-appcat-vshn-io-v1-vshngarage,mutating=false,failurePolicy=fail,groups=vshn.appcat.vshn.io,resources=vshngarages,versions=v1,name=vshngarage.vshn.appcat.vshn.io,sideEffects=None,admissionReviewVersions=v1
 
-//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshngarages,verbs=get;list;watch;patch;update
-//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshngarages/status,verbs=get;list;watch;patch;update
+//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshngarages,verbs=get;list;watch
+//+kubebuilder:rbac:groups=vshn.appcat.vshn.io,resources=xvshngarages/status,verbs=get;list;watch
 
 var (
 	garageGK = schema.GroupKind{Group: "vshn.appcat.vshn.io", Kind: "VSHNGarage"}

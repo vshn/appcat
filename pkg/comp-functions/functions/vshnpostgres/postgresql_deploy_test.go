@@ -149,6 +149,7 @@ func TestPostgreSqlDeployWithRestore(t *testing.T) {
 	assert.NoError(t, svc.GetDesiredKubeObject(copyJob, "copy-job"))
 	assert.Equal(t, "CLAIM_NAMESPACE", copyJob.Spec.Template.Spec.Containers[0].Env[0].Name)
 	assert.Equal(t, comp.GetClaimNamespace(), copyJob.Spec.Template.Spec.Containers[0].Env[0].Value)
+	assert.Contains(t, copyJob.Spec.Template.Spec.Containers[0].Args[0], "resolve_source_composite()")
 }
 
 func TestPostgreSqlDeployWithBackupDisabled(t *testing.T) {

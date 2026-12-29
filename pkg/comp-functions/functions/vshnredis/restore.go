@@ -4,10 +4,10 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"strings"
 
 	xfnproto "github.com/crossplane/function-sdk-go/proto/v1"
 	vshnv1 "github.com/vshn/appcat/v4/apis/vshn/v1"
+	"github.com/vshn/appcat/v4/pkg/comp-functions/functions/common"
 	runtime "github.com/vshn/appcat/v4/pkg/comp-functions/runtime"
 	batchv1 "k8s.io/api/batch/v1"
 	corev1 "k8s.io/api/core/v1"
@@ -94,7 +94,7 @@ func addPrepareRestoreJob(ctx context.Context, comp *vshnv1.VSHNRedis, svc *runt
 								"bash",
 								"-c",
 							},
-							Args: []string{prepRestoreScript},
+							Args: []string{common.RestoreScript(prepRestoreScript)},
 							Env: []corev1.EnvVar{
 								{
 									Name:  "CLAIM_NAMESPACE",
@@ -119,6 +119,8 @@ func addPrepareRestoreJob(ctx context.Context, comp *vshnv1.VSHNRedis, svc *runt
 			},
 		},
 	}
+
+	common.KeepObservedJobArgs(svc, prepJob, prepRestoreJobName)
 
 	return svc.SetDesiredKubeObject(prepJob, prepRestoreJobName)
 }
@@ -319,9 +321,11 @@ func addCleanUpJob(ctx context.Context, comp *vshnv1.VSHNRedis, svc *runtime.Ser
 	return svc.SetDesiredKubeObject(prepJob, cleanupRestoreJobName)
 }
 
+// truncateObjectName shortens names that are too long for a job.
+// Shorter names are returned as is, because renaming the jobs of an existing instance would restore it again.
 func truncateObjectName(s string) string {
-	if 63 > len(s) {
+	if len(s) <= 63 {
 		return s
 	}
-	return s[:strings.LastIndex(s[:63], " ")]
+	return runtime.EscapeDNS1123Label(s, 63)
 }
